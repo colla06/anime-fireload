@@ -10,3 +10,6 @@ __pycache__/
 .venv/
 venv/
 tmp/
+
+.tg_string_session
+.rclone_anime.conf

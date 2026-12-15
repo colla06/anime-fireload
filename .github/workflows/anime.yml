@@ -1,0 +1,74 @@
+name: anime-fireload
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # cada dia a las 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "Que hacer"
+        type: choice
+        default: "todo"
+        options: ["todo", "sync", "renew"]
+      max_subidas:
+        description: "Maximo de archivos nuevos en este pase"
+        default: "2"
+      max_renovaciones:
+        description: "Maximo de sustituciones en este pase"
+        default: "2"
+      simulado:
+        description: "Solo simular (no sube nada)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: anime-fireload
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: python -m pip install -q -r requirements.txt
+
+      - name: Ejecutar
+        env:
+          FIRELOAD_KEY1: ${{ secrets.FIRELOAD_KEY1 }}
+          FIRELOAD_KEY2: ${{ secrets.FIRELOAD_KEY2 }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
+          TELEGRAM_TARGET: ${{ vars.TELEGRAM_TARGET }}
+          WORK_DIR: ${{ runner.temp }}/af/work
+          MAX_UPLOADS_PER_RUN: ${{ inputs.max_subidas || '2' }}
+          MAX_RENEW_PER_RUN: ${{ inputs.max_renovaciones || '2' }}
+        run: |
+          MODE="${{ inputs.modo || 'todo' }}"
+          EXTRA=""
+          if [ "${{ inputs.simulado }}" = "true" ]; then EXTRA="--dry-run"; fi
+          python -m af "$MODE" $EXTRA
+
+      - name: Guardar registro
+        if: always()
+        run: |
+          git config user.name "anime-fireload"
+          git config user.email "anime-fireload@users.noreply.github.com"
+          git add data/registry.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios en el registro"
+          else
+            git commit -q -m "registro: $(date -u +%F' '%H:%M)"
+            git pull -q --rebase || true
+            git push -q
+          fi
