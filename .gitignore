@@ -1,0 +1,12 @@
+.env
+*.token
+*.cookie
+*.session
+*.session-journal
+tg_codehash.txt
+tg_pw.txt
+__pycache__/
+*.pyc
+.venv/
+venv/
+tmp/
