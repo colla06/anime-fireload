@@ -1,6 +1,40 @@
 {
- "folders": {},
- "items": {},
- "skipped": {},
+ "folders": {
+  "Full Metal Panic? Fumoffu": {
+   "id": "174582",
+   "name": "Full Metal Panic? Fumoffu",
+   "url": "https://api.fireload.com/folder/b3a2b1a9a6ce941ffc247d5d1dead87c/Full_Metal_Panic?_Fumoffu"
+  }
+ },
+ "items": {
+  "tg:-1004381765218:5": {
+   "anime": "Full Metal Panic? Fumoffu",
+   "filename": "[AySDO] 05 - Full metal panic Fumoffu [BD 1080p HVEC].mkv",
+   "fireload": {
+    "file_id": "10204453",
+    "folder_id": "174582",
+    "last_checked": "2026-12-15T21:33:42Z",
+    "short_url": "cb3e04ec894bbfa6",
+    "uploaded_at": "2026-12-15T21:33:42Z",
+    "url": "https://www.fireload.com/cb3e04ec894bbfa6/[AySDO]_05_-_Full_metal_panic_Fumoffu_[BD_1080p_HVEC].mkv"
+   },
+   "size": 769950285,
+   "telegram": {
+    "chat": -1004381765218,
+    "date": "2026-11-03T19:28:55Z",
+    "message_id": 5,
+    "topic_id": null
+   }
+  }
+ },
+ "skipped": {
+  "tg:-1004381765218:17": "grande",
+  "tg:-1004381765218:18": "grande",
+  "tg:-1004381765218:21": "grande",
+  "tg:-1004381765218:23": "grande",
+  "tg:-1004381765218:25": "grande",
+  "tg:-1004381765218:27": "grande",
+  "tg:-1004381765218:28": "grande"
+ },
  "version": 1
 }
