@@ -668,6 +668,44 @@
     "topic_id": null
    }
   },
+  "tg:-1004381765218:68": {
+   "anime": "Boku no Kokoro no Yabai Yatsu 2",
+   "filename": "[AySDO]12-Boku no Kokoro no Yabai Yatsu s2[BD 1080 AV1].mkv",
+   "fireload": {
+    "file_id": "10207675",
+    "folder_id": "174587",
+    "last_checked": "2026-12-16T14:39:14Z",
+    "short_url": "3a5071a759be8c62",
+    "uploaded_at": "2026-12-16T14:39:14Z",
+    "url": "https://www.fireload.com/3a5071a759be8c62/[AySDO]12-Boku_no_Kokoro_no_Yabai_Yatsu_s2[BD_1080_AV1].mkv"
+   },
+   "size": 635354821,
+   "telegram": {
+    "chat": -1004381765218,
+    "date": "2026-11-03T19:58:12Z",
+    "message_id": 68,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:69": {
+   "anime": "Boku no Kokoro no Yabai Yatsu 2",
+   "filename": "[AySDO]11-Boku no Kokoro no Yabai Yatsu s2[BD 1080 AV1].mkv",
+   "fireload": {
+    "file_id": "10207717",
+    "folder_id": "174587",
+    "last_checked": "2026-12-16T14:48:34Z",
+    "short_url": "bf7b6ac6fa04e8e6",
+    "uploaded_at": "2026-12-16T14:48:34Z",
+    "url": "https://www.fireload.com/bf7b6ac6fa04e8e6/[AySDO]11-Boku_no_Kokoro_no_Yabai_Yatsu_s2[BD_1080_AV1].mkv"
+   },
+   "size": 649947859,
+   "telegram": {
+    "chat": -1004381765218,
+    "date": "2026-11-03T19:58:13Z",
+    "message_id": 69,
+    "topic_id": null
+   }
+  },
   "tg:-1004381765218:7": {
    "anime": "Full Metal Panic? Fumoffu",
    "filename": "[AySDO] 04 - Full metal panic Fumoffu [BD 1080p HVEC].mkv",
