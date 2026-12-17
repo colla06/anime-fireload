@@ -96,6 +96,20 @@ def plan_publish(sources, items, limit, max_size=None, skipped=None):
     return pending[:limit], len(pending), new_skipped
 
 
+def is_new_version(item, source):
+    """True si el archivo del mensaje de Telegram ya no es el mismo que se subio a Fireload.
+
+    Compara el id interno del documento en Telegram (doc_id), que cambia al reemplazar el archivo
+    aunque conserve el nombre y el tamano. Los registros viejos sin doc_id se dan por buenos: el
+    primer pase apunta el actual sin sustituir.
+    """
+    if not item or not item.get("fireload"):
+        return False
+    old = (item.get("telegram") or {}).get("doc_id")
+    new = getattr(source, "doc_id", 0)
+    return bool(old and new and str(old) != str(new))
+
+
 def needs_renew(uploaded_at, now, days):
     if not uploaded_at:
         return True

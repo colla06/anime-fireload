@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from af.core import (
     anime_from_caption,
     anime_from_filename,
+    is_new_version,
     is_video,
     item_key,
     link_is_dead,
@@ -14,11 +15,12 @@ from af.core import (
 
 
 class S:
-    def __init__(self, key, size=10, date="2026-12-01T00:00:00Z", message_id=1):
+    def __init__(self, key, size=10, date="2026-12-01T00:00:00Z", message_id=1, doc_id=0):
         self.key = key
         self.size = size
         self.date = date
         self.message_id = message_id
+        self.doc_id = doc_id
 
 
 class TestPublicar(unittest.TestCase):
@@ -75,6 +77,24 @@ class TestNombreAnime(unittest.TestCase):
         self.assertTrue(is_video("a.mp4"))
         self.assertFalse(is_video("a.avi"))
         self.assertFalse(is_video("T-Drive_FileSystem.db"))
+
+
+class TestNuevaVersion(unittest.TestCase):
+    def setUp(self):
+        self.item = {"fireload": {"file_id": "x"}, "telegram": {"doc_id": 111}}
+
+    def test_mismo_doc_id(self):
+        self.assertFalse(is_new_version(self.item, S("tg:me:1", doc_id=111)))
+
+    def test_doc_id_distinto_es_version_nueva_aunque_pese_igual(self):
+        self.assertTrue(is_new_version(self.item, S("tg:me:1", size=10, doc_id=222)))
+
+    def test_registro_viejo_sin_doc_id_no_dispara(self):
+        viejo = {"fireload": {"file_id": "x"}, "telegram": {"message_id": 1}}
+        self.assertFalse(is_new_version(viejo, S("tg:me:1", doc_id=222)))
+
+    def test_sin_fireload_no_aplica(self):
+        self.assertFalse(is_new_version({"telegram": {"doc_id": 111}}, S("tg:me:1", doc_id=222)))
 
 
 class TestEnlaces(unittest.TestCase):

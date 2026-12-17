@@ -31,6 +31,7 @@ class SourceItem:
     filename: str
     size: int
     date: str
+    doc_id: int = 0   # id interno del documento en Telegram; cambia si se reemplaza el archivo
 
 
 def _iso(dt):
@@ -109,6 +110,7 @@ class TelegramStore:
                 item_key("me", msg.id),
                 anime_from_caption(msg.message, fn),
                 "me", None, msg.id, fn, msg.document.size, _iso(msg.date),
+                doc_id=msg.document.id,
             ))
         return out
 
@@ -134,6 +136,7 @@ class TelegramStore:
                             item_key(self.chat_id, msg.id),
                             title,
                             self.chat_id, tid, msg.id, _filename(msg), msg.document.size, _iso(msg.date),
+                            doc_id=msg.document.id,
                         ))
             return out
         async for msg in self.client.iter_messages(ent, filter=InputMessagesFilterDocument):
@@ -146,6 +149,7 @@ class TelegramStore:
                 item_key(self.chat_id, msg.id),
                 anime_from_caption(msg.message, fn),
                 self.chat_id, None, msg.id, fn, msg.document.size, _iso(msg.date),
+                doc_id=msg.document.id,
             ))
         return out
 

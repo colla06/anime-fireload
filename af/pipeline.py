@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 
 from .config import Config
-from .core import link_is_dead, needs_check, needs_renew, now_iso, plan_publish
+from .core import is_new_version, link_is_dead, needs_check, needs_renew, now_iso, plan_publish
 from .fireload import Fireload, FireloadError
 from .registry import Registry
 from .tgstore import TelegramStore
@@ -20,6 +20,7 @@ class Runner:
         self.reg = Registry(self.cfg.registry_path)
         self.fl = None
         self.tg = None
+        self._sources_cache = None
 
     async def __aenter__(self):
         if not self.dry_run:
@@ -54,6 +55,12 @@ class Runner:
         self.reg.save()
         return str(info["id"])
 
+    async def _sources(self):
+        """Listado de Telegram, cacheado para no pedirlo dos veces en la misma ejecucion."""
+        if self._sources_cache is None:
+            self._sources_cache = await self.tg.list_sources()
+        return self._sources_cache
+
     def _local_path(self, sub, key, filename):
         safe = Path(filename).name.replace("/", "_").replace("\\", "_") or "archivo"
         return self.cfg.work_dir / sub / hashlib.sha1(key.encode()).hexdigest()[:12] / safe
@@ -61,7 +68,7 @@ class Runner:
     # -- publicar ---------------------------------------------------------
     async def publish(self, limit=None):
         limit = self.cfg.max_uploads if limit is None else limit
-        sources = await self.tg.list_sources()
+        sources = await self._sources()
         done_count = sum(1 for it in self.reg.items.values() if it.get("fireload"))
         todo, pending, new_skipped = plan_publish(
             sources, self.reg.items, limit, self.cfg.max_file_size, self.reg.skipped
@@ -96,21 +103,26 @@ class Runner:
                 "anime": s.anime,
                 "filename": s.filename,
                 "size": s.size,
-                "telegram": {"chat": s.chat, "topic_id": s.topic_id, "message_id": s.message_id, "date": s.date},
+                "telegram": {
+                    "chat": s.chat, "topic_id": s.topic_id, "message_id": s.message_id,
+                    "date": s.date, "doc_id": s.doc_id, "size": s.size,
+                },
             }
             self.reg.items[s.key] = item
         folder_id = self._ensure_folder(s.anime)
         local = self._local_path("dl", s.key, s.filename)
         try:
             await self.tg.download(s.chat, s.message_id, local)
-            if s.size and local.stat().st_size != s.size:
-                raise RuntimeError(f"bajado de Telegram con tamano {local.stat().st_size} != {s.size}")
+            local_size = local.stat().st_size
+            if s.size and local_size != s.size:
+                raise RuntimeError(f"bajado de Telegram con tamano {local_size} != {s.size}")
             up = self.fl.upload(local, folder_id, s.filename)
             info = self.fl.file_info(up["file_id"])
             if not info or info.get("file_status") != "active":
                 raise FireloadError("el archivo subido no aparece activo en Fireload")
-            if s.size and int(info.get("fileSize") or 0) not in (0, s.size):
-                raise FireloadError(f"tamano no coincide: {info.get('fileSize')} != {s.size}")
+            if int(info.get("fileSize") or 0) not in (0, local_size):
+                raise FireloadError(f"tamano no coincide con el bajado: {info.get('fileSize')} != {local_size}")
+            item["size"] = local_size
             item["fireload"] = {
                 "folder_id": str(folder_id),
                 "file_id": up["file_id"],
@@ -154,6 +166,7 @@ class Runner:
         now = datetime.now(timezone.utc)
         due = []
         checked = 0
+        sources = {} if self.dry_run else {s.key: s for s in await self._sources()}
         if self.dry_run:
             for k, it in items:
                 if needs_renew(it["fireload"].get("uploaded_at"), now, self.cfg.renew_after_days):
@@ -161,6 +174,14 @@ class Runner:
         else:
             for k, it in items:
                 flp = it["fireload"]
+                tg = it["telegram"]
+                s = sources.get(k)
+                if s is not None and getattr(s, "doc_id", 0):
+                    if not tg.get("doc_id"):
+                        tg["doc_id"] = s.doc_id   # registro viejo: se apunta el actual sin sustituir
+                    elif is_new_version(it, s):
+                        due.append((k, it, "nueva version en Telegram"))
+                        continue
                 if needs_renew(flp.get("uploaded_at"), now, self.cfg.renew_after_days):
                     due.append((k, it, "caducado"))
                     continue
@@ -183,7 +204,7 @@ class Runner:
         done = failed = 0
         for k, it, reason in due[:limit]:
             try:
-                await self._replace_one(k, it)
+                await self._replace_one(k, it, sources.get(k))
                 done += 1
                 self.log(f"SUSTITUIDO ({reason}) {it['anime']} :: {it['filename']}")
             except Exception as e:
@@ -192,7 +213,7 @@ class Runner:
         self.reg.save()
         return {"planned": min(len(due), limit), "done": done, "failed": failed}
 
-    async def _replace_one(self, k, it):
+    async def _replace_one(self, k, it, source=None):
         flp = it["fireload"]
         tg = it["telegram"]
         folder_name = it.get("anime") or "Sin clasificar"
@@ -201,13 +222,19 @@ class Runner:
         local = self._local_path("ren", k + now_iso(), filename)
         try:
             await self.tg.download(tg.get("chat"), tg["message_id"], local)
+            local_size = local.stat().st_size
             up = self.fl.upload(local, folder_id, filename)
             info = self.fl.file_info(up["file_id"])
             if not info or info.get("file_status") != "active":
                 raise FireloadError("el archivo nuevo no aparece activo en Fireload")
-            if it.get("size") and int(info.get("fileSize") or 0) not in (0, it["size"]):
-                raise FireloadError(f"tamano no coincide: {info.get('fileSize')} != {it['size']}")
+            if int(info.get("fileSize") or 0) not in (0, local_size):
+                raise FireloadError(f"tamano no coincide con el bajado: {info.get('fileSize')} != {local_size}")
             old_id = flp["file_id"]
+            it["size"] = local_size
+            if source is not None and getattr(source, "doc_id", 0):
+                tg["doc_id"] = source.doc_id
+                tg["size"] = source.size
+                tg["date"] = source.date
             it["fireload"] = {
                 "folder_id": str(folder_id),
                 "file_id": up["file_id"],
