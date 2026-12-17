@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 from af.core import (
     anime_from_caption,
     anime_from_filename,
+    clave_de_identidad,
+    episodio_de,
     is_new_version,
     is_video,
     item_key,
@@ -11,6 +13,7 @@ from af.core import (
     needs_check,
     needs_renew,
     plan_publish,
+    plan_reconciliacion,
 )
 
 
@@ -21,6 +24,11 @@ class S:
         self.date = date
         self.message_id = message_id
         self.doc_id = doc_id
+        self.anime = ""
+        self.filename = ""
+        self.caption = ""
+        self.chat = "me"
+        self.topic_id = None
 
 
 class TestPublicar(unittest.TestCase):
@@ -117,6 +125,62 @@ class TestEnlaces(unittest.TestCase):
         self.assertTrue(needs_check(None, now))
         self.assertTrue(needs_check("2026-12-14T00:00:00Z", now))
         self.assertFalse(needs_check("2026-12-15T11:00:00Z", now))
+
+
+class TestCambioDeMensaje(unittest.TestCase):
+    """El bot de AySDO reemplaza un archivo borrando su mensaje del canal y subiendo otro."""
+
+    def setUp(self):
+        self.viejo = {
+            "tg:-1004381765218:10": {
+                "anime": "Full Metal Panic? Fumoffu",
+                "filename": "[AySDO] 06 - Full metal panic Fumoffu [BD 1080p HVEC].mkv",
+                "fireload": {"file_id": "10204779"},
+                "telegram": {"chat": -1004381765218, "message_id": 10, "doc_id": 1},
+            }
+        }
+
+    def test_episodio_en_el_pie_o_en_el_nombre(self):
+        self.assertEqual(episodio_de("Boku no Kokoro · Cap 13", "x.mkv"), 13)
+        self.assertEqual(episodio_de("", "[AySDO] 06 - Full metal panic Fumoffu [BD].mkv"), 6)
+        self.assertEqual(episodio_de("", "Dandadan - 01v2.mkv"), 1)
+        self.assertIsNone(episodio_de("Una pelicula", "Pelicula.mkv"))
+
+    def test_clave_identidad_aguanta_otro_nombre_de_archivo(self):
+        a = clave_de_identidad("Dandadan", "Dandadan · Cap 5", "[AySDO] 05 - Dandadan [WEBRip].mkv")
+        b = clave_de_identidad("Dandadan", "Dandadan · Cap 5", "[AySDO] 05 - Dandadan [BD 1080p].mkv")
+        self.assertEqual(a, b)
+
+    def test_el_apunte_pasa_al_mensaje_nuevo(self):
+        nuevo = S("tg:-1004381765218:5000", message_id=5000, doc_id=999)
+        nuevo.anime = "Full Metal Panic? Fumoffu"
+        nuevo.filename = "[AySDO] 06 - Full metal panic Fumoffu [BD 1080p].mkv"
+        nuevo.caption = "Full Metal Panic? Fumoffu · Cap 6"
+        cambios, retirados = plan_reconciliacion(self.viejo, [nuevo])
+        self.assertEqual([c[0] for c in cambios], ["tg:-1004381765218:10"])
+        self.assertEqual(cambios[0][1].key, "tg:-1004381765218:5000")
+        self.assertEqual(retirados, [])
+
+    def test_si_ya_no_esta_en_el_canal_se_retira(self):
+        otro = S("tg:-1004381765218:77", message_id=77, doc_id=7)
+        otro.anime = "Otra Serie"
+        otro.filename = "01 - Otra Serie.mkv"
+        otro.caption = "Otra Serie · Cap 1"
+        cambios, retirados = plan_reconciliacion(self.viejo, [otro])
+        self.assertEqual(cambios, [])
+        self.assertEqual(retirados, ["tg:-1004381765218:10"])
+
+    def test_no_retira_si_hay_duda_con_la_misma_anime(self):
+        # Dos mensajes nuevos del mismo capitulo: no se sabe cual es el bueno y no se borra nada.
+        uno = S("tg:-1004381765218:5000", message_id=5000, doc_id=1)
+        dos = S("tg:-1004381765218:5001", message_id=5001, doc_id=2)
+        for s in (uno, dos):
+            s.anime = "Full Metal Panic? Fumoffu"
+            s.filename = "[AySDO] 06 - Full metal panic Fumoffu.mkv"
+            s.caption = "Full Metal Panic? Fumoffu · Cap 6"
+        cambios, retirados = plan_reconciliacion(self.viejo, [uno, dos])
+        self.assertEqual(cambios, [])
+        self.assertEqual(retirados, [])
 
 
 if __name__ == "__main__":

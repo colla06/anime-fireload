@@ -16,6 +16,20 @@ Flujo:
   Si el mensaje ya no existe en Telegram, no se puede sustituir: queda el aviso FALLO en el registro.
 - Si algo falla a medias no se repite lo ya hecho (el registro guarda el paso y la clave del mensaje).
 
+### Trabajo conjunto con el bot de AySDO (aysdo-telegram)
+El canal -1004381765218 es el mismo que usa el bot de AySDO como canal de almacenamiento.
+Cuando en el bot se **reemplaza** un archivo (p. ej. WEBRip -> BD), el bot borra el mensaje viejo
+del canal y sube otro con otro id de mensaje (Telegram no deja cambiar el video de un mensaje).
+Por eso `sync` y `renew` empiezan emparejando el registro con el canal por anime + capitulo
+(sacado del pie "Titulo · Cap N" o del nombre del archivo):
+- Si un apunte publicado cuyo mensaje ya no existe tiene su mensaje nuevo en el canal, el apunte
+  pasa al mensaje nuevo (misma carpeta y mismo enlace de carpeta). `renew` baja el archivo nuevo,
+  lo sube a Fireload con el nombre nuevo, borra el viejo y conserva la ficha. No se duplica.
+- Si un archivo se quita del canal (borrado desde el bot/panel) y no aparece sustituto, a la
+  segunda pasada sin verlo se borra de Fireload y se quita del registro. Si hay duda (dos
+  mensajes nuevos del mismo capitulo), no se toca nada.
+- Si Telegram no devuelve archivos, no se toca el registro.
+
 ## Organizacion: canal AYSDO Almacen (solo lectura, decidido)
 El programa NO escribe nada en Telegram: solo lee los .mkv y .mp4 del canal privado
 "AYSDO Almacen" (id -1004381765218, canal de difusion, sin temas). Cada archivo se agrupa por

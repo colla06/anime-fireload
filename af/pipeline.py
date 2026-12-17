@@ -1,12 +1,12 @@
 """Ciclo Telegram -> Fireload: publicar lo nuevo y sustituir enlaces muertos o caducados."""
 import hashlib
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
 
 from .config import Config
-from .core import is_new_version, link_is_dead, needs_check, needs_renew, now_iso, plan_publish
+from .core import is_new_version, link_is_dead, needs_check, needs_renew, now_iso, plan_publish, plan_reconciliacion
 from .fireload import Fireload, FireloadError
 from .registry import Registry
 from .tgstore import TelegramStore
@@ -21,6 +21,7 @@ class Runner:
         self.fl = None
         self.tg = None
         self._sources_cache = None
+        self._reconciled = False
 
     async def __aenter__(self):
         if not self.dry_run:
@@ -65,9 +66,85 @@ class Runner:
         safe = Path(filename).name.replace("/", "_").replace("\\", "_") or "archivo"
         return self.cfg.work_dir / sub / hashlib.sha1(key.encode()).hexdigest()[:12] / safe
 
+    # -- poner al dia con el canal de AySDO ---------------------------------
+    async def _reconcile(self):
+        """Sigue los reemplazos y retiradas que hace el bot de AySDO en el canal.
+
+        El bot, al cambiar un archivo, borra el mensaje viejo del canal y copia el nuevo
+        (otro id de mensaje). Aqui el apunte del registro pasa al mensaje nuevo para
+        sustituir en Fireload en vez de duplicar; si el archivo desaparece sin sustituto,
+        se borra de Fireload y del registro.
+        """
+        if self._reconciled:
+            return
+        self._reconciled = True
+        now = datetime.now(timezone.utc)
+        sources = await self._sources()
+        if not sources and self.reg.items:
+            self.log("[aviso] Telegram no devolvio archivos; no se toca el registro")
+            return
+        cambios, retirados = plan_reconciliacion(self.reg.items, sources, self.reg.skipped)
+        for old_key, s in cambios:
+            it = self.reg.items.pop(old_key)
+            it["filename"] = s.filename or it.get("filename")
+            it["anime"] = it.get("anime") or s.anime
+            it["size"] = s.size
+            it["telegram"] = {
+                "chat": s.chat, "topic_id": s.topic_id, "message_id": s.message_id,
+                "date": s.date, "doc_id": s.doc_id, "size": s.size,
+                "caption": getattr(s, "caption", "") or "",
+            }
+            it.setdefault("fireload", {})["pendiente"] = "reemplazo en Telegram"
+            self.reg.items[s.key] = it
+            self.reg.skipped.pop(old_key, None)
+            self.log(
+                f"Telegram: {it.get('anime')} :: {it.get('filename')} "
+                f"ha cambiado de mensaje ({old_key} -> {s.key})"
+            )
+        for old_key in retirados:
+            it = self.reg.items.pop(old_key, None)
+            if not it:
+                continue
+            flp = it.get("fireload") or {}
+            tg = it.get("telegram") or {}
+            self.log(f"RETIRADO de Telegram: {it.get('anime')} :: {it.get('filename')}")
+            # El bot borra el mensaje viejo y sube el nuevo seguido: si esta pasada
+            # pilla el hueco entre los dos, se espera a la siguiente antes de borrar.
+            visto = tg.get("desaparecido_desde")
+            if visto:
+                try:
+                    cuando = datetime.fromisoformat(visto.replace("Z", "+00:00"))
+                except ValueError:
+                    cuando = now - timedelta(hours=48)
+                if (now - cuando).total_seconds() < 2 * 3600 and not self.dry_run:
+                    self.reg.items[old_key] = it
+                    continue
+            if self.dry_run:
+                if flp.get("file_id"):
+                    self.log(f"  [simulado] borrar de Fireload {flp['file_id']}")
+                continue
+            if not visto:
+                tg["desaparecido_desde"] = now_iso()
+                it["telegram"] = tg
+                self.reg.items[old_key] = it
+                self.reg.save()
+                self.log("  ha desaparecido del canal; se espera a la siguiente pasada por si es un reemplazo")
+                continue
+            if self.fl is not None and flp.get("file_id"):
+                try:
+                    self.fl.delete_file(flp["file_id"])
+                except Exception as e:
+                    self.log(f"[aviso] no se pudo borrar de Fireload {flp['file_id']}: {e}")
+                    self.reg.items[old_key] = it   # se reintenta en la proxima pasada
+                    continue
+            self.reg.skipped.pop(old_key, None)
+        if (cambios or retirados) and not self.dry_run:
+            self.reg.save()
+
     # -- publicar ---------------------------------------------------------
     async def publish(self, limit=None):
         limit = self.cfg.max_uploads if limit is None else limit
+        await self._reconcile()
         sources = await self._sources()
         done_count = sum(1 for it in self.reg.items.values() if it.get("fireload"))
         todo, pending, new_skipped = plan_publish(
@@ -162,6 +239,7 @@ class Runner:
 
     async def renew(self, limit=None):
         limit = self.cfg.max_renews if limit is None else limit
+        await self._reconcile()
         items = [(k, it) for k, it in sorted(self.reg.items.items()) if it.get("fireload") and it.get("telegram")]
         now = datetime.now(timezone.utc)
         due = []
@@ -176,6 +254,9 @@ class Runner:
                 flp = it["fireload"]
                 tg = it["telegram"]
                 s = sources.get(k)
+                if flp.get("pendiente") and s is not None:
+                    due.append((k, it, flp["pendiente"]))
+                    continue
                 if s is not None and getattr(s, "doc_id", 0):
                     if not tg.get("doc_id"):
                         tg["doc_id"] = s.doc_id   # registro viejo: se apunta el actual sin sustituir
@@ -219,9 +300,11 @@ class Runner:
         folder_name = it.get("anime") or "Sin clasificar"
         folder_id = self._ensure_folder(folder_name)
         filename = it.get("filename") or "archivo"
+        chat = source.chat if source is not None else tg.get("chat")
+        message_id = source.message_id if source is not None else tg["message_id"]
         local = self._local_path("ren", k + now_iso(), filename)
         try:
-            await self.tg.download(tg.get("chat"), tg["message_id"], local)
+            await self.tg.download(chat, message_id, local)
             local_size = local.stat().st_size
             up = self.fl.upload(local, folder_id, filename)
             info = self.fl.file_info(up["file_id"])
@@ -232,9 +315,15 @@ class Runner:
             old_id = flp["file_id"]
             it["size"] = local_size
             if source is not None and getattr(source, "doc_id", 0):
+                tg["chat"] = source.chat
+                tg["topic_id"] = source.topic_id
+                tg["message_id"] = source.message_id
                 tg["doc_id"] = source.doc_id
                 tg["size"] = source.size
                 tg["date"] = source.date
+                tg["caption"] = getattr(source, "caption", "") or ""
+            flp.pop("pendiente", None)
+            flp.pop("dead_reason", None)
             it["fireload"] = {
                 "folder_id": str(folder_id),
                 "file_id": up["file_id"],
