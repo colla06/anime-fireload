@@ -25,9 +25,16 @@ Por eso `sync` y `renew` empiezan emparejando el registro con el canal por anime
 - Si un apunte publicado cuyo mensaje ya no existe tiene su mensaje nuevo en el canal, el apunte
   pasa al mensaje nuevo (misma carpeta y mismo enlace de carpeta). `renew` baja el archivo nuevo,
   lo sube a Fireload con el nombre nuevo, borra el viejo y conserva la ficha. No se duplica.
-- Si un archivo se quita del canal (borrado desde el bot/panel) y no aparece sustituto, a la
-  segunda pasada sin verlo se borra de Fireload y se quita del registro. Si hay duda (dos
-  mensajes nuevos del mismo capitulo), no se toca nada.
+- Si un archivo se quita del canal (borrado desde el bot/panel) y no aparece sustituto, se espera
+  **7 dias** antes de borrarlo de Fireload y se quita del registro; por pasada se borran como mucho
+  20. Si hay duda (dos mensajes nuevos del mismo capitulo), no se toca nada.
+- Solo se acepta **MKV de FHD**: el bot marca el pie con `#categoria` (`#mkv`, `#hdl`, `#fhd_mp4`...).
+  Si en el canal lo cambian por MP4 o por otra categoria, Fireload no lo sube y no toca el bueno.
+  Los mensajes viejos sin marca se siguen aceptando si son `.mkv`.
+- Tambien se comprueba el tope de tamano y que lo bajado pese lo mismo que en Telegram, tambien
+  en los reemplazos: una descarga cortada no borra el archivo bueno.
+- Si el bot renombra una serie y actualiza los pies del canal, el apunte pasa al titulo nuevo y
+  la carpeta de Fireload se reutiliza, para no partir la serie en dos.
 - Si Telegram no devuelve archivos, no se toca el registro.
 
 ## Organizacion: canal AYSDO Almacen (solo lectura, decidido)

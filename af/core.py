@@ -11,7 +11,25 @@ _EPISODE = re.compile(
     re.IGNORECASE,
 )
 _LEAD_EP = re.compile(r"^\s*\d{1,3}\s*[-–._]\s*")
-_CAP_TAIL = re.compile(r"\s*·\s*(?:Cap|Ep|Episodio|Cap[ií]tulo|Temporada)\b.*$", re.IGNORECASE)
+_CAP_TAIL = re.compile(r"\s*·\s*(?:(?:Cap|Ep|Episodio|Cap[ií]tulo|Temporada)\b.*|#[a-z0-9_]+)\s*$", re.IGNORECASE)
+_CATEGORIA = re.compile(r"#([a-z0-9_]+)\s*$", re.IGNORECASE)
+
+
+def categoria_de_caption(text):
+    """Clave de categoria que pone el bot al final del pie ('Titulo · Cap 3 · #mkv')."""
+    lineas = (text or "").strip().splitlines()
+    if not lineas:
+        return None
+    m = _CATEGORIA.search(lineas[0].strip())
+    return m.group(1).lower() if m else None
+
+
+def es_de_fireload(filename, caption=""):
+    """Fireload solo guarda MKV de FHD (categoria mkv). Los mensajes viejos sin marca se aceptan."""
+    if not (filename or "").lower().endswith(".mkv"):
+        return False
+    cat = categoria_de_caption(caption)
+    return cat is None or cat == "mkv"
 
 
 def item_key(chat, message_id):
@@ -63,7 +81,7 @@ def clave_de_identidad(anime, caption, filename):
     return f"{titulo}#archivo:{norm_titulo(filename)}"
 
 
-def plan_reconciliacion(items, sources, skipped=None):
+def plan_reconciliacion(items, sources, skipped=None, renombres=None):
     """Casa los apuntes cuyo mensaje de Telegram ya no existe con los mensajes nuevos.
 
     El bot de AySDO, al reemplazar un archivo en el canal, borra el mensaje viejo y sube otro
@@ -72,19 +90,28 @@ def plan_reconciliacion(items, sources, skipped=None):
     retirados = claves que ya no estan en Telegram y no tienen sustituto.
     """
     skipped = skipped or {}
+    renombres = renombres or {}
     claves_fuente = {s.key for s in sources}
     huerfanos = [
         k for k, it in items.items()
         if it.get("fireload") and k not in claves_fuente
     ]
-    candidatos = [s for s in sources if s.key not in items and s.key not in skipped]
+    candidatos = [
+        s for s in sources
+        if s.key not in items and s.key not in skipped
+        and es_de_fireload(getattr(s, "filename", "") or "", getattr(s, "caption", "") or "")
+    ]
     cambios = []
     usados = set()
     retirados = []
 
+    def anime_de(it):
+        t = it.get("anime") or ""
+        return renombres.get(norm_titulo(t), t)
+
     def clave_item(it):
         tg = it.get("telegram") or {}
-        return clave_de_identidad(it.get("anime") or "", tg.get("caption") or "", it.get("filename") or "")
+        return clave_de_identidad(anime_de(it), tg.get("caption") or "", it.get("filename") or "")
 
     def clave_fuente(s):
         return clave_de_identidad(s.anime or "", getattr(s, "caption", "") or "", s.filename or "")
@@ -109,10 +136,10 @@ def plan_reconciliacion(items, sources, skipped=None):
         if k in [c[0] for c in cambios]:
             continue
         it = items[k]
-        titulo = norm_titulo(it.get("anime") or "")
+        titulo = norm_titulo(anime_de(it))
         viejos = [
             j for j in huerfanos
-            if j not in [c[0] for c in cambios] and norm_titulo(items[j].get("anime") or "") == titulo
+            if j not in [c[0] for c in cambios] and norm_titulo(anime_de(items[j])) == titulo
         ]
         nuevos = [
             s for s in candidatos if s.key not in usados and norm_titulo(s.anime or "") == titulo
@@ -128,9 +155,31 @@ def plan_reconciliacion(items, sources, skipped=None):
     animes_nuevas = {norm_titulo(s.anime or "") for s in candidatos}
     retirados = [
         k for k in huerfanos
-        if k not in adoptados and norm_titulo(items[k].get("anime") or "") not in animes_nuevas
+        if k not in adoptados and norm_titulo(anime_de(items[k])) not in animes_nuevas
     ]
     return cambios, retirados
+
+
+def retitulados(items, sources):
+    """Apuntes cuyo mensaje sigue en el canal pero le han cambiado el titulo en el pie.
+
+    Devuelve {clave: (titulo_viejo, titulo_nuevo)}.
+    """
+    out = {}
+    for s in sources:
+        it = items.get(s.key)
+        if not it or not it.get("fireload"):
+            continue
+        cap = (getattr(s, "caption", "") or "").strip()
+        if not cap:
+            continue
+        nuevo = anime_from_caption(cap, getattr(s, "filename", "") or "")
+        viejo = it.get("anime") or ""
+        if not nuevo or norm_titulo(nuevo) == "sin clasificar":
+            continue
+        if viejo and norm_titulo(nuevo) != norm_titulo(viejo):
+            out[s.key] = (viejo, nuevo)
+    return out
 
 
 def now_iso():
@@ -202,6 +251,8 @@ def plan_publish(sources, items, limit, max_size=None, skipped=None):
     for s in sources:
         it = items.get(s.key)
         if it and it.get("fireload"):
+            continue
+        if not es_de_fireload(s.filename, getattr(s, "caption", "") or ""):
             continue
         if max_size and s.size > max_size:
             if skipped.get(s.key) != "grande":

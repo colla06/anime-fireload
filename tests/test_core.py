@@ -25,7 +25,7 @@ class S:
         self.message_id = message_id
         self.doc_id = doc_id
         self.anime = ""
-        self.filename = ""
+        self.filename = "x.mkv"
         self.caption = ""
         self.chat = "me"
         self.topic_id = None
@@ -55,6 +55,35 @@ class TestPublicar(unittest.TestCase):
     def test_clave(self):
         self.assertEqual(item_key(-100123, 7), "tg:-100123:7")
         self.assertEqual(item_key("me", 7), "tg:me:7")
+
+    def test_solo_mkv_de_fhd(self):
+        from af.core import es_de_fireload
+        self.assertTrue(es_de_fireload("a.mkv", "Anime · Cap 1 · #mkv"))
+        self.assertTrue(es_de_fireload("a.mkv", "Anime · Cap 1"))  # viejo sin marca
+        self.assertFalse(es_de_fireload("a.mkv", "Anime · Cap 1 · #hdl"))
+        self.assertFalse(es_de_fireload("a.mp4", "Anime · Cap 1 · #mkv"))
+        self.assertEqual(anime_from_caption("Anime · Cap 1 · #mkv"), "Anime")
+        self.assertEqual(anime_from_caption("Anime · #mkv"), "Anime")
+
+    def test_publicar_ignora_lo_que_no_es_fhd_mkv(self):
+        s1 = S("tg:me:1")
+        s1.filename, s1.caption = "x.mp4", "Anime · Cap 1 · #mkv"
+        s2 = S("tg:me:2")
+        s2.filename, s2.caption = "x.mkv", "Anime · Cap 1 · #hdl"
+        s3 = S("tg:me:3")
+        s3.filename, s3.caption = "x.mkv", "Anime · Cap 1 · #mkv"
+        todo, pending, _ = plan_publish([s1, s2, s3], {}, 5)
+        self.assertEqual([s.key for s in todo], ["tg:me:3"])
+        self.assertEqual(pending, 1)
+
+    def test_retitulado_por_pie_nuevo(self):
+        from af.core import retitulados
+        items = {"tg:me:1": {"anime": "Nombre Viejo", "fireload": {"file_id": "x"}}}
+        s = S("tg:me:1")
+        s.filename, s.caption = "x.mkv", "Nombre Nuevo · Cap 1 · #mkv"
+        self.assertEqual(retitulados(items, [s]), {"tg:me:1": ("Nombre Viejo", "Nombre Nuevo")})
+        s.caption = "Nombre viejo · Cap 1 · #mkv"
+        self.assertEqual(retitulados(items, [s]), {})
 
 
 class TestNombreAnime(unittest.TestCase):

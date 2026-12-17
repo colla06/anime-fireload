@@ -6,10 +6,19 @@ from pathlib import Path
 import requests
 
 from .config import Config
-from .core import is_new_version, link_is_dead, needs_check, needs_renew, now_iso, plan_publish, plan_reconciliacion
+from .core import (
+    es_de_fireload, is_new_version, link_is_dead, needs_check, needs_renew, norm_titulo,
+    now_iso, plan_publish, plan_reconciliacion, retitulados,
+)
 from .fireload import Fireload, FireloadError
 from .registry import Registry
 from .tgstore import TelegramStore
+
+# Un apunte que desaparece del canal se espera una semana antes de borrarlo de
+# Fireload: da tiempo a deshacer un error desde el bot. Y por pase se borran
+# como mucho 20, para que un descuido grande no vacie Fireload de golpe.
+DIAS_ESPERA_RETIRO = 7
+RETIROS_POR_PASE = 20
 
 
 class Runner:
@@ -83,11 +92,30 @@ class Runner:
         if not sources and self.reg.items:
             self.log("[aviso] Telegram no devolvio archivos; no se toca el registro")
             return
-        cambios, retirados = plan_reconciliacion(self.reg.items, sources, self.reg.skipped)
+        # Si el bot ha cambiado el titulo de una serie, los mensajes del canal
+        # traen el pie nuevo. El apunte pasa al titulo nuevo y la carpeta de
+        # Fireload se reutiliza para no partir la serie en dos.
+        renombres = {}
+        for key, (viejo, nuevo) in retitulados(self.reg.items, sources).items():
+            it = self.reg.items[key]
+            it["anime"] = nuevo
+            renombres[norm_titulo(viejo)] = nuevo
+            carpeta = self.reg.folders.get(viejo)
+            if carpeta and nuevo not in self.reg.folders:
+                self.reg.folders[nuevo] = carpeta
+            self.log(f"Telegram: la serie '{viejo}' ahora se llama '{nuevo}'")
+        cambios, retirados = plan_reconciliacion(
+            self.reg.items, sources, self.reg.skipped, renombres=renombres
+        )
         for old_key, s in cambios:
             it = self.reg.items.pop(old_key)
+            titulo_antes = it.get("anime") or ""
+            if s.anime and titulo_antes and norm_titulo(s.anime) != norm_titulo(titulo_antes):
+                carpeta = self.reg.folders.get(titulo_antes)
+                if carpeta and s.anime not in self.reg.folders:
+                    self.reg.folders[s.anime] = carpeta
             it["filename"] = s.filename or it.get("filename")
-            it["anime"] = it.get("anime") or s.anime
+            it["anime"] = s.anime or it.get("anime")
             it["size"] = s.size
             it["telegram"] = {
                 "chat": s.chat, "topic_id": s.topic_id, "message_id": s.message_id,
@@ -101,6 +129,7 @@ class Runner:
                 f"Telegram: {it.get('anime')} :: {it.get('filename')} "
                 f"ha cambiado de mensaje ({old_key} -> {s.key})"
             )
+        retiros_hechos = 0
         for old_key in retirados:
             it = self.reg.items.pop(old_key, None)
             if not it:
@@ -115,8 +144,8 @@ class Runner:
                 try:
                     cuando = datetime.fromisoformat(visto.replace("Z", "+00:00"))
                 except ValueError:
-                    cuando = now - timedelta(hours=48)
-                if (now - cuando).total_seconds() < 2 * 3600 and not self.dry_run:
+                    cuando = now
+                if (now - cuando).total_seconds() < DIAS_ESPERA_RETIRO * 86400 and not self.dry_run:
                     self.reg.items[old_key] = it
                     continue
             if self.dry_run:
@@ -130,6 +159,10 @@ class Runner:
                 self.reg.save()
                 self.log("  ha desaparecido del canal; se espera a la siguiente pasada por si es un reemplazo")
                 continue
+            if retiros_hechos >= RETIROS_POR_PASE:
+                self.reg.items[old_key] = it
+                self.log("  quedan mas retiradas para el siguiente pase")
+                continue
             if self.fl is not None and flp.get("file_id"):
                 try:
                     self.fl.delete_file(flp["file_id"])
@@ -137,8 +170,9 @@ class Runner:
                     self.log(f"[aviso] no se pudo borrar de Fireload {flp['file_id']}: {e}")
                     self.reg.items[old_key] = it   # se reintenta en la proxima pasada
                     continue
+            retiros_hechos += 1
             self.reg.skipped.pop(old_key, None)
-        if (cambios or retirados) and not self.dry_run:
+        if (cambios or retirados or renombres) and not self.dry_run:
             self.reg.save()
 
     # -- publicar ---------------------------------------------------------
@@ -183,6 +217,7 @@ class Runner:
                 "telegram": {
                     "chat": s.chat, "topic_id": s.topic_id, "message_id": s.message_id,
                     "date": s.date, "doc_id": s.doc_id, "size": s.size,
+                    "caption": getattr(s, "caption", "") or "",
                 },
             }
             self.reg.items[s.key] = item
@@ -254,6 +289,18 @@ class Runner:
                 flp = it["fireload"]
                 tg = it["telegram"]
                 s = sources.get(k)
+                if s is not None:
+                    caption = getattr(s, "caption", "") or ""
+                    # Solo FHD MKV: si en el canal lo han cambiado por un MP4 o
+                    # por otra categoria, no se toca lo bueno que ya hay.
+                    if not es_de_fireload(s.filename or "", caption):
+                        continue
+                    if s.size and s.size > self.cfg.max_file_size:
+                        self.log(
+                            f"[aviso] {it.get('anime')} :: {s.filename} pasa de "
+                            f"{self.cfg.max_file_size // 2**20} MB; no se puede subir"
+                        )
+                        continue
                 if flp.get("pendiente") and s is not None:
                     due.append((k, it, flp["pendiente"]))
                     continue
@@ -302,10 +349,21 @@ class Runner:
         filename = it.get("filename") or "archivo"
         chat = source.chat if source is not None else tg.get("chat")
         message_id = source.message_id if source is not None else tg["message_id"]
+        if source is not None:
+            caption = getattr(source, "caption", "") or ""
+            if not es_de_fireload(source.filename or filename, caption):
+                raise RuntimeError("no es un MKV de FHD; no se sustituye")
+            if source.size and source.size > self.cfg.max_file_size:
+                raise RuntimeError(
+                    f"pasa del tope de {self.cfg.max_file_size // 2**20} MB; no se sustituye"
+                )
+        esperado = (source.size if source is not None and source.size else tg.get("size")) or 0
         local = self._local_path("ren", k + now_iso(), filename)
         try:
             await self.tg.download(chat, message_id, local)
             local_size = local.stat().st_size
+            if esperado and local_size != esperado:
+                raise RuntimeError(f"bajado de Telegram con tamano {local_size} != {esperado}")
             up = self.fl.upload(local, folder_id, filename)
             info = self.fl.file_info(up["file_id"])
             if not info or info.get("file_status") != "active":

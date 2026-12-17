@@ -85,6 +85,21 @@ class TestReconciliacion(unittest.TestCase):
         self.assertIn("tg:-1004381765218:10", r.reg.items)
         self.assertEqual(r.fl.borrados, [])
 
+    def test_sigue_el_cambio_de_titulo_y_reutiliza_la_carpeta(self):
+        r = runner(
+            {"tg:-1004381765218:10": apunte(anime="Nombre Viejo")},
+            [S("tg:-1004381765218:10", 10, "Nombre Nuevo",
+               "[AySDO] 06 - Full metal panic Fumoffu [BD 1080p HVEC].mkv",
+               "Nombre Nuevo · Cap 6 · #mkv")],
+        )
+        r.reg.folders["Nombre Viejo"] = {"id": "55", "url": "u"}
+        import asyncio
+        asyncio.run(r._reconcile())
+        it = r.reg.items["tg:-1004381765218:10"]
+        self.assertEqual(it["anime"], "Nombre Nuevo")
+        self.assertEqual(r.reg.folders["Nombre Nuevo"]["id"], "55")
+        self.assertEqual(r.fl.borrados, [])
+
     def test_retirada_con_espera_para_no_pisar_un_reemplazo(self):
         r = runner(
             {"tg:-1004381765218:10": apunte()},
@@ -96,9 +111,9 @@ class TestReconciliacion(unittest.TestCase):
         it = r.reg.items["tg:-1004381765218:10"]
         self.assertIn("desaparecido_desde", it["telegram"])
         self.assertEqual(r.fl.borrados, [])
-        # segunda vez, pasadas 3 horas: ahora si se retira
+        # segunda vez, pasados 8 dias: ahora si se retira
         it["telegram"]["desaparecido_desde"] = (
-            (datetime.now(timezone.utc) - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            (datetime.now(timezone.utc) - timedelta(days=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
         )
         r._reconciled = False
         asyncio.run(r._reconcile())
