@@ -37,7 +37,7 @@ class Config:
         self.registry_path = pathlib.Path(g("REGISTRY_PATH") or ROOT / "data" / "registry.json")
 
         self.max_uploads = int(g("MAX_UPLOADS_PER_RUN", "2"))
-        self.max_renews = int(g("MAX_RENEW_PER_RUN", "2"))
+        self.max_renews = int(g("MAX_RENEW_PER_RUN", "30"))
         self.max_checks = int(g("MAX_CHECKS_PER_RUN", "300"))
         self.renew_after_days = int(g("RENEW_AFTER_DAYS", "50"))
         self.max_file_size = int(g("MAX_FILE_SIZE", str(2 ** 31)))

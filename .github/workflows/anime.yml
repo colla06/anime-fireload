@@ -15,7 +15,7 @@ on:
         default: "2"
       max_renovaciones:
         description: "Maximo de sustituciones en este pase"
-        default: "2"
+        default: "30"
       simulado:
         description: "Solo simular (no sube nada)"
         type: boolean
@@ -53,7 +53,7 @@ jobs:
           TELEGRAM_TARGET: ${{ vars.TELEGRAM_TARGET }}
           WORK_DIR: ${{ runner.temp }}/af/work
           MAX_UPLOADS_PER_RUN: ${{ inputs.max_subidas || '2' }}
-          MAX_RENEW_PER_RUN: ${{ inputs.max_renovaciones || '2' }}
+          MAX_RENEW_PER_RUN: ${{ inputs.max_renovaciones || '30' }}
         run: |
           MODE="${{ inputs.modo || 'todo' }}"
           EXTRA=""
