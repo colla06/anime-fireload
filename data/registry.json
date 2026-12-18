@@ -94,6 +94,14 @@
   "tg:-1004381765218:102": {
    "anime": "Eyeshield 21",
    "filename": "[TK] Eyeshield 21 - 001 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10221708",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T18:52:50Z",
+    "short_url": "160181fdf00ef8d1",
+    "uploaded_at": "2026-12-18T18:52:50Z",
+    "url": "https://www.fireload.com/160181fdf00ef8d1/[TK]_Eyeshield_21_-_001_[WEB-DL-1080p].mkv"
+   },
    "size": 1435786178,
    "telegram": {
     "caption": "Eyeshield 21 · Cap 1 · #mkv",
@@ -258,6 +266,14 @@
   "tg:-1004381765218:110": {
    "anime": "Eyeshield 21",
    "filename": "[TK] Eyeshield 21 - 009 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10221841",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T19:28:20Z",
+    "short_url": "40b254281bfcabce",
+    "uploaded_at": "2026-12-18T19:28:20Z",
+    "url": "https://www.fireload.com/40b254281bfcabce/[TK]_Eyeshield_21_-_009_[WEB-DL-1080p].mkv"
+   },
    "size": 1243620232,
    "telegram": {
     "caption": "Eyeshield 21 · Cap 9 · #mkv",
@@ -330,6 +346,14 @@
   "tg:-1004381765218:114": {
    "anime": "Eyeshield 21",
    "filename": "[TK] Eyeshield 21 - 025 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222062",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T19:47:35Z",
+    "short_url": "f2006c8a756cbd56",
+    "uploaded_at": "2026-12-18T19:47:35Z",
+    "url": "https://www.fireload.com/f2006c8a756cbd56/[TK]_Eyeshield_21_-_025_[WEB-DL-1080p].mkv"
+   },
    "size": 1328727359,
    "telegram": {
     "caption": "Eyeshield 21 · Cap 25 · #mkv",
@@ -385,6 +409,72 @@
     "topic_id": null
    }
   },
+  "tg:-1004381765218:117": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 045 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222110",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T19:58:32Z",
+    "short_url": "b9d0b8d43bb9049b",
+    "uploaded_at": "2026-12-18T19:58:32Z",
+    "url": "https://www.fireload.com/b9d0b8d43bb9049b/[TK]_Eyeshield_21_-_045_[WEB-DL-1080p].mkv"
+   },
+   "size": 1157139620,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 45 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:30:18Z",
+    "doc_id": 5836870523883101419,
+    "message_id": 117,
+    "size": 1157139620,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:118": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 028 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222166",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T20:11:03Z",
+    "short_url": "00ec9775d5967dba",
+    "uploaded_at": "2026-12-18T20:11:03Z",
+    "url": "https://www.fireload.com/00ec9775d5967dba/[TK]_Eyeshield_21_-_028_[WEB-DL-1080p].mkv"
+   },
+   "size": 1318327745,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 28 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:35:02Z",
+    "doc_id": 5836870523883101399,
+    "message_id": 118,
+    "size": 1318327745,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:119": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 020 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222209",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T20:25:26Z",
+    "short_url": "27143bb9cf71c88e",
+    "uploaded_at": "2026-12-18T20:25:26Z",
+    "url": "https://www.fireload.com/27143bb9cf71c88e/[TK]_Eyeshield_21_-_020_[WEB-DL-1080p].mkv"
+   },
+   "size": 1517855817,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 20 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:35:03Z",
+    "doc_id": 5836870523883101389,
+    "message_id": 119,
+    "size": 1517855817,
+    "topic_id": null
+   }
+  },
   "tg:-1004381765218:12": {
    "anime": "Full Metal Panic? Fumoffu",
    "filename": "[AySDO] 02 - Full metal panic Fumoffu [BD 1080p HVEC].mkv",
@@ -405,6 +495,226 @@
     "topic_id": null
    }
   },
+  "tg:-1004381765218:120": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 060 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222236",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T20:39:45Z",
+    "short_url": "899dbf4a70b7ef76",
+    "uploaded_at": "2026-12-18T20:39:45Z",
+    "url": "https://www.fireload.com/899dbf4a70b7ef76/[TK]_Eyeshield_21_-_060_[WEB-DL-1080p].mkv"
+   },
+   "size": 1481284451,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 60 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:35:10Z",
+    "doc_id": 5836870523883101438,
+    "message_id": 120,
+    "size": 1481284451,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:121": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 012 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222258",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T20:52:15Z",
+    "short_url": "a05ffe08c35b1aff",
+    "uploaded_at": "2026-12-18T20:52:15Z",
+    "url": "https://www.fireload.com/a05ffe08c35b1aff/[TK]_Eyeshield_21_-_012_[WEB-DL-1080p].mkv"
+   },
+   "size": 1308979112,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 12 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:35:11Z",
+    "doc_id": 5836870523883101378,
+    "message_id": 121,
+    "size": 1308979112,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:122": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 014 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222295",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T21:04:14Z",
+    "short_url": "7fb3a635b5440bca",
+    "uploaded_at": "2026-12-18T21:04:14Z",
+    "url": "https://www.fireload.com/7fb3a635b5440bca/[TK]_Eyeshield_21_-_014_[WEB-DL-1080p].mkv"
+   },
+   "size": 1270720161,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 14 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:35:11Z",
+    "doc_id": 5836870523883101381,
+    "message_id": 122,
+    "size": 1270720161,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:123": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 036 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222340",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T21:16:37Z",
+    "short_url": "93ada7857ce82492",
+    "uploaded_at": "2026-12-18T21:16:37Z",
+    "url": "https://www.fireload.com/93ada7857ce82492/[TK]_Eyeshield_21_-_036_[WEB-DL-1080p].mkv"
+   },
+   "size": 1308515462,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 36 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:35:18Z",
+    "doc_id": 5836870523883101409,
+    "message_id": 123,
+    "size": 1308515462,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:124": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 016 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222374",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T21:28:09Z",
+    "short_url": "14b6bb2f33ba1842",
+    "uploaded_at": "2026-12-18T21:28:09Z",
+    "url": "https://www.fireload.com/14b6bb2f33ba1842/[TK]_Eyeshield_21_-_016_[WEB-DL-1080p].mkv"
+   },
+   "size": 1229733918,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 16 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:40:04Z",
+    "doc_id": 5836870523883101385,
+    "message_id": 124,
+    "size": 1229733918,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:125": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 013 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222401",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T21:42:32Z",
+    "short_url": "7dc391d03a80ab1e",
+    "uploaded_at": "2026-12-18T21:42:32Z",
+    "url": "https://www.fireload.com/7dc391d03a80ab1e/[TK]_Eyeshield_21_-_013_[WEB-DL-1080p].mkv"
+   },
+   "size": 1518490848,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 13 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:40:06Z",
+    "doc_id": 5836870523883101379,
+    "message_id": 125,
+    "size": 1518490848,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:126": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 034 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222443",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T21:55:06Z",
+    "short_url": "6ed8bb27b0b82772",
+    "uploaded_at": "2026-12-18T21:55:06Z",
+    "url": "https://www.fireload.com/6ed8bb27b0b82772/[TK]_Eyeshield_21_-_034_[WEB-DL-1080p].mkv"
+   },
+   "size": 1320406764,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 34 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:40:11Z",
+    "doc_id": 5836870523883101407,
+    "message_id": 126,
+    "size": 1320406764,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:127": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 061 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222517",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T22:09:39Z",
+    "short_url": "fed77ec7827c0b0e",
+    "uploaded_at": "2026-12-18T22:09:39Z",
+    "url": "https://www.fireload.com/fed77ec7827c0b0e/[TK]_Eyeshield_21_-_061_[WEB-DL-1080p].mkv"
+   },
+   "size": 1543649329,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 61 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:40:12Z",
+    "doc_id": 5836870523883101439,
+    "message_id": 127,
+    "size": 1543649329,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:128": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 063 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222639",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T22:23:32Z",
+    "short_url": "733517efffcc6d05",
+    "uploaded_at": "2026-12-18T22:23:32Z",
+    "url": "https://www.fireload.com/733517efffcc6d05/[TK]_Eyeshield_21_-_063_[WEB-DL-1080p].mkv"
+   },
+   "size": 1501601557,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 63 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:40:13Z",
+    "doc_id": 5836870523883101444,
+    "message_id": 128,
+    "size": 1501601557,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:129": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 069 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222716",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T22:37:59Z",
+    "short_url": "949981d70fafbe46",
+    "uploaded_at": "2026-12-18T22:37:59Z",
+    "url": "https://www.fireload.com/949981d70fafbe46/[TK]_Eyeshield_21_-_069_[WEB-DL-1080p].mkv"
+   },
+   "size": 1546213112,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 69 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:40:18Z",
+    "doc_id": 5836870523883101456,
+    "message_id": 129,
+    "size": 1546213112,
+    "topic_id": null
+   }
+  },
   "tg:-1004381765218:13": {
    "anime": "Full Metal Panic? Fumoffu",
    "filename": "[AySDO] 09 - Full metal panic Fumoffu [BD 1080p HVEC].mkv",
@@ -422,6 +732,50 @@
     "date": "2026-11-03T19:29:02Z",
     "doc_id": 5998838602518240878,
     "message_id": 13,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:130": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 102 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222755",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T22:49:32Z",
+    "short_url": "46369e5be138fe79",
+    "uploaded_at": "2026-12-18T22:49:32Z",
+    "url": "https://www.fireload.com/46369e5be138fe79/[TK]_Eyeshield_21_-_102_[WEB-DL-1080p].mkv"
+   },
+   "size": 1234861940,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 102 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:42:40Z",
+    "doc_id": 5836870523883101525,
+    "message_id": 130,
+    "size": 1234861940,
+    "topic_id": null
+   }
+  },
+  "tg:-1004381765218:131": {
+   "anime": "Eyeshield 21",
+   "filename": "[TK] Eyeshield 21 - 129 [WEB-DL-1080p].mkv",
+   "fireload": {
+    "file_id": "10222820",
+    "folder_id": "174610",
+    "last_checked": "2026-12-18T23:03:09Z",
+    "short_url": "b444c586ddf1fc5b",
+    "uploaded_at": "2026-12-18T23:03:09Z",
+    "url": "https://www.fireload.com/b444c586ddf1fc5b/[TK]_Eyeshield_21_-_129_[WEB-DL-1080p].mkv"
+   },
+   "size": 1459576030,
+   "telegram": {
+    "caption": "Eyeshield 21 · Cap 129 · #mkv",
+    "chat": -1004381765218,
+    "date": "2026-12-17T19:42:40Z",
+    "doc_id": 5836870523883101576,
+    "message_id": 131,
+    "size": 1459576030,
     "topic_id": null
    }
   },
