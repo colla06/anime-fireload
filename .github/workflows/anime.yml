@@ -20,6 +20,10 @@ on:
         description: "Solo simular (no sube nada)"
         type: boolean
         default: false
+      encadenar:
+        description: "Al acabar, lanzar otro pase si queda algo pendiente"
+        type: boolean
+        default: false
 
 concurrency:
   group: anime-fireload
@@ -27,6 +31,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   run:
@@ -55,10 +60,11 @@ jobs:
           MAX_UPLOADS_PER_RUN: ${{ inputs.max_subidas || '2' }}
           MAX_RENEW_PER_RUN: ${{ inputs.max_renovaciones || '30' }}
         run: |
+          set -o pipefail
           MODE="${{ inputs.modo || 'todo' }}"
           EXTRA=""
           if [ "${{ inputs.simulado }}" = "true" ]; then EXTRA="--dry-run"; fi
-          python -m af "$MODE" $EXTRA
+          python -m af "$MODE" $EXTRA 2>&1 | tee af_salida.log
 
       - name: Guardar registro
         if: always()
@@ -72,4 +78,23 @@ jobs:
             git commit -q -m "registro: $(date -u +%F' '%H:%M)"
             git pull -q --rebase || true
             git push -q
+          fi
+
+      - name: Encadenar siguiente pase
+        if: success() && inputs.encadenar == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PEND=$(grep -oE 'pendientes: [0-9]+' af_salida.log | tail -1 | grep -oE '[0-9]+' || true)
+          echo "Pendientes al empezar este pase: ${PEND:-ninguno}"
+          if [ -n "$PEND" ] && [ "$PEND" -gt 0 ]; then
+            curl -fsS -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/anime.yml/dispatches" \
+              -d '{"ref":"main","inputs":{"modo":"sync","max_subidas":"22","simulado":"false","encadenar":"true"}}'
+            echo "Siguiente pase lanzado"
+          else
+            echo "No queda nada pendiente; no se lanza otro pase"
           fi

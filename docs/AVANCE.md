@@ -74,3 +74,10 @@ No se reenvia, ni se mueve, ni se crea ningun tema: lo que este o se publique ah
 - Prueba real de sustitucion por enlace borrado (forzando el error en Fireload).
 - Confirmar la organizacion: grupo con temas o Mensajes guardados con pie "Anime:: Nombre".
 - Decidir ritmo diario (ahora 2 subidas y 2 sustituciones por pasada).
+
+## Pase encadenado (18 dic 2026)
+Para vaciar la cola sin esperar dias, el workflow admite al lanzarlo a mano la casilla
+`encadenar`: al acabar un pase, si aun quedan archivos pendientes en Telegram, lanza solo
+otro pase `sync` con hasta 22 subidas (lo que cabe en las 5 horas y media del trabajo).
+Cuando ya no queda nada, no lanza mas. Se uso con el repositorio en publico (minutos
+gratis de GitHub) para subir los 145 capitulos de Eyeshield 21 y luego se paso a privado.
