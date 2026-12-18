@@ -1,0 +1,71 @@
+name: anime-fireload-rescate
+
+# Red de seguridad mientras el repositorio esta publico: si la cadena de subida se
+# para con algo pendiente, lanza otro pase; si no queda nada pendiente, devuelve
+# el repositorio a privado. No depende de ningun ordenador encendido.
+
+on:
+  schedule:
+    - cron: "42 */4 * * *"   # cada 4 horas
+  workflow_dispatch:
+
+concurrency:
+  group: anime-fireload-rescate
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  rescate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Mirar si hay que lanzar otro pase o cerrar el repositorio
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAT_ADMIN: ${{ secrets.PAT_ADMIN }}
+        run: |
+          set -e
+          REPO="${{ github.repository }}"
+          API="https://api.github.com/repos/$REPO"
+          CABECERAS=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+
+          PRIVADO=$(curl -fsS "${CABECERAS[@]}" "$API" | python3 -c "import sys,json; print('si' if json.load(sys.stdin).get('private') else 'no')")
+          if [ "$PRIVADO" = "si" ]; then
+            echo "El repositorio es privado; nada que hacer"
+            exit 0
+          fi
+
+          RUNS=$(curl -fsS "${CABECERAS[@]}" "$API/actions/workflows/anime.yml/runs?per_page=8")
+          ACTIVO=$(printf '%s' "$RUNS" | python3 -c "import sys,json; r=json.load(sys.stdin).get('workflow_runs',[]); print('si' if any(x.get('status') != 'completed' for x in r) else 'no')")
+          if [ "$ACTIVO" = "si" ]; then
+            echo "Hay una pasada en marcha; no se toca nada"
+            exit 0
+          fi
+
+          LAST=$(printf '%s' "$RUNS" | python3 -c "import sys,json; r=json.load(sys.stdin).get('workflow_runs',[]); print(r[0]['id'] if r else '')")
+          PEND=""
+          if [ -n "$LAST" ]; then
+            LOG=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs/$LAST/logs" | tar -xzO 2>/dev/null || true)
+            PEND=$(printf '%s' "$LOG" | grep -oE 'pendientes: [0-9]+' | tail -1 | grep -oE '[0-9]+' || true)
+          fi
+          echo "Ultima pasada: ${LAST:-ninguna} | pendientes: ${PEND:-desconocido}"
+
+          if [ "$PEND" = "0" ]; then
+            if [ -z "$PAT_ADMIN" ]; then
+              echo "No queda nada pendiente, pero falta el secreto PAT_ADMIN: el repositorio sigue publico"
+              exit 1
+            fi
+            curl -fsS -X PATCH \
+              -H "Authorization: Bearer $PAT_ADMIN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
+              "$API" -d '{"private":true}' > /dev/null
+            echo "No queda nada pendiente: repositorio pasado a privado"
+            exit 0
+          fi
+
+          curl -fsS -X POST "${CABECERAS[@]}" \
+            "$API/actions/workflows/anime.yml/dispatches" \
+            -d '{"ref":"main","inputs":{"modo":"sync","max_subidas":"22","simulado":"false","encadenar":"true"}}'
+          echo "Lanzada otra pasada de subida"

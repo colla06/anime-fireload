@@ -84,6 +84,7 @@ jobs:
         if: ${{ !cancelled() && inputs.encadenar == true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAT_ADMIN: ${{ secrets.PAT_ADMIN }}
         run: |
           PEND=$(grep -oE 'pendientes: [0-9]+' af_salida.log | tail -1 | grep -oE '[0-9]+' || true)
           RESUMEN=$(grep -E '^sync: \{' af_salida.log | tail -1 || true)
@@ -95,6 +96,17 @@ jobs:
             exit 1
           elif [ "$PEND" -eq 0 ]; then
             echo "No queda nada pendiente; no se lanza otro pase"
+            if [ -n "$PAT_ADMIN" ]; then
+              curl -fsS -X PATCH \
+                -H "Authorization: Bearer $PAT_ADMIN" \
+                -H "Accept: application/vnd.github+json" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "https://api.github.com/repos/${{ github.repository }}" \
+                -d '{"private":true}' > /dev/null
+              echo "Repositorio pasado a privado"
+            else
+              echo "Falta el secreto PAT_ADMIN: el repositorio sigue publico"
+            fi
           elif [ "${HECHOS:-0}" -eq 0 ] && [ "${FALLOS:-0}" -gt 0 ]; then
             echo "La pasada no subio nada y tuvo fallos; no se encadena para no repetir en bucle"
             exit 1
