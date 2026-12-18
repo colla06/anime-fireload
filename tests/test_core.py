@@ -96,6 +96,12 @@ class TestNombreAnime(unittest.TestCase):
         self.assertEqual(anime_from_filename("01 - El Héroe Del Escudo.mkv"), "El Héroe Del Escudo")
         self.assertEqual(anime_from_filename("Solo.Leveling.S01E05.1080p.mkv"), "Solo Leveling")
         self.assertEqual(anime_from_filename("Dandadan - 01v2.mkv"), "Dandadan")
+        self.assertEqual(
+            anime_from_filename("[AySDO] 001 - Eyeshield 21 [1080p AV1 - Nookcir DOM] [Dual][AMZN.WEB-DL].mkv"),
+            "Eyeshield 21",
+        )
+        self.assertEqual(anime_from_filename("[TK] Eyeshield 21 - 003 [WEB-DL-1080p].mkv"), "Eyeshield 21")
+        self.assertEqual(anime_from_filename("[AySDO] 001 - Mob Psycho 100 [BD 1080].mkv"), "Mob Psycho 100")
 
     def test_sin_nombre(self):
         self.assertEqual(anime_from_filename("01.mkv"), "Sin clasificar")
@@ -108,6 +114,13 @@ class TestNombreAnime(unittest.TestCase):
         self.assertEqual(anime_from_caption("", "[AySDO]01-Boku no Kokoro no Yabai Yatsu [BD 1080 HVEC].mkv"), "Boku no Kokoro no Yabai Yatsu")
         self.assertEqual(anime_from_caption("https://drive.google.com/xxx", "01.mkv"), "Sin clasificar")
         self.assertEqual(anime_from_caption("[Ozz30] Isekai Meikyuu - 01 [BD].mkv", "x.mkv"), "Isekai Meikyuu")
+        self.assertEqual(
+            anime_from_caption(
+                "[AySDO] 001 - Eyeshield 21 [1080p AV1 - Nookcir DOM] [Dual][AMZN.WEB-DL] · Cap 1 · #mkv",
+                "[AySDO] 001 - Eyeshield 21 [1080p AV1 - Nookcir DOM] [Dual][AMZN.WEB-DL].mkv",
+            ),
+            "Eyeshield 21",
+        )
 
     def test_es_video(self):
         self.assertTrue(is_video("a.MKV"))

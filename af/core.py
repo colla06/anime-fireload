@@ -207,8 +207,15 @@ def anime_from_filename(name):
             stem = stem[: -len(ext)]
             break
     stem = _BRACKETS.sub(" ", stem)
-    stem = _LEAD_EP.sub("", stem)
-    m = _EPISODE.search(stem)
+    lead = _LEAD_EP.match(stem)
+    if lead:
+        # El capitulo ya iba delante ("001 - Titulo"): lo de detras es el titulo aunque
+        # acabe en numero ("Eyeshield 21", "Mob Psycho 100"). Solo se corta por una
+        # marca clara de capitulo ("- 05", "S01E05", "Cap 3").
+        stem = stem[lead.end():]
+        m = _TRAIL_NUM.search(stem) or _S_E.search(stem) or _CAP_TXT.search(stem)
+    else:
+        m = _TRAIL_NUM.search(stem) or _EPISODE.search(stem)
     if m and m.start() > 0:
         stem = stem[: m.start()]
     stem = re.sub(r"[\s._\-]+", " ", stem).strip(" -_.")
