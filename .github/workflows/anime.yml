@@ -81,13 +81,24 @@ jobs:
           fi
 
       - name: Encadenar siguiente pase
-        if: success() && inputs.encadenar == true
+        if: ${{ !cancelled() && inputs.encadenar == true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PEND=$(grep -oE 'pendientes: [0-9]+' af_salida.log | tail -1 | grep -oE '[0-9]+' || true)
-          echo "Pendientes al empezar este pase: ${PEND:-ninguno}"
-          if [ -n "$PEND" ] && [ "$PEND" -gt 0 ]; then
+          RESUMEN=$(grep -E '^sync: \{' af_salida.log | tail -1 || true)
+          HECHOS=$(printf '%s' "$RESUMEN" | grep -oE "'done': [0-9]+" | grep -oE '[0-9]+' || true)
+          FALLOS=$(printf '%s' "$RESUMEN" | grep -oE "'failed': [0-9]+" | grep -oE '[0-9]+' || true)
+          echo "Pendientes al empezar este pase: ${PEND:-ninguno} | resumen: ${RESUMEN:-no hubo}"
+          if [ -z "$PEND" ] || [ -z "$RESUMEN" ]; then
+            echo "La pasada no llego al final; no se lanza otra"
+            exit 1
+          elif [ "$PEND" -eq 0 ]; then
+            echo "No queda nada pendiente; no se lanza otro pase"
+          elif [ "${HECHOS:-0}" -eq 0 ] && [ "${FALLOS:-0}" -gt 0 ]; then
+            echo "La pasada no subio nada y tuvo fallos; no se encadena para no repetir en bucle"
+            exit 1
+          else
             curl -fsS -X POST \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
@@ -95,6 +106,4 @@ jobs:
               "https://api.github.com/repos/${{ github.repository }}/actions/workflows/anime.yml/dispatches" \
               -d '{"ref":"main","inputs":{"modo":"sync","max_subidas":"22","simulado":"false","encadenar":"true"}}'
             echo "Siguiente pase lanzado"
-          else
-            echo "No queda nada pendiente; no se lanza otro pase"
           fi
