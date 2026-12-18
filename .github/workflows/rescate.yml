@@ -48,7 +48,8 @@ jobs:
           LAST=$(printf '%s' "$RUNS" | python3 -c "import sys,json; r=json.load(sys.stdin).get('workflow_runs',[]); print(r[0]['id'] if r else '')")
           PEND=""
           if [ -n "$LAST" ]; then
-            LOG=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs/$LAST/logs" | tar -xzO 2>/dev/null || true)
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$API/actions/runs/$LAST/logs" -o "$RUNNER_TEMP/pasada.zip"
+            LOG=$(unzip -p "$RUNNER_TEMP/pasada.zip" 2>/dev/null || true)
             PEND=$(printf '%s' "$LOG" | grep -oE 'pendientes: [0-9]+' | tail -1 | grep -oE '[0-9]+' || true)
           fi
           echo "Ultima pasada: ${LAST:-ninguna} | pendientes: ${PEND:-desconocido}"
